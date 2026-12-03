@@ -22,7 +22,6 @@
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.treefmt-nix.follows = "treefmt-nix";
     };
     nur-packages = {
       url = "github:ryota2357/nur-packages";
