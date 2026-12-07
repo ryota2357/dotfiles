@@ -73,6 +73,7 @@ lua_source = '''
         "texlab",
         "tinymist",
         "ts_ls",
+        "tsc",
         "vimls",
         "yamlls",
     }) do
