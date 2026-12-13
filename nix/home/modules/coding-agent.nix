@@ -1,12 +1,31 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
   llm-agents = pkgs.llm-agents;
 in
 {
   home.packages = [
-    llm-agents.claude-code
+    (pkgs.writeShellApplication {
+      name = "claude";
+      runtimeInputs = [
+        pkgs.bashInteractive # zsh だと bash を想定したコマンドが単語分割などで失敗することがあるので
+        llm-agents.claude-code
+      ];
+      text = ''
+        export SHELL="${lib.getExe pkgs.bashInteractive}"
+        export CLAUDE_CODE_SHELL="$SHELL"
+        exec claude "$@"
+      '';
+    })
     # llm-agents.codex
-    llm-agents.antigravity-cli
+    (pkgs.writeShellApplication {
+      name = "agy";
+      runtimeInputs = [ llm-agents.antigravity-cli ];
+      # .nix-profile/ 以下の shell での実行が原因で auto での実行が阻まれることがあるので
+      text = ''
+        export SHELL="/bin/zsh"
+        exec agy "$@"
+      '';
+    })
     (pkgs.writeShellApplication {
       name = "copilot";
       runtimeInputs = [
@@ -14,8 +33,7 @@ in
         llm-agents.copilot-cli
       ];
       text = ''
-        BASH_PATH="$(which bash)"
-        export SHELL="$BASH_PATH"
+        export SHELL="${lib.getExe pkgs.bashInteractive}"
         exec copilot "$@"
       '';
     })
@@ -29,10 +47,7 @@ in
     ".codex/AGENTS.md".source = ../../../coding-agent/AGENTS.md;
     ".codex/rules/permission.rules".source = ../../../coding-agent/codex/permission.rules;
 
-    ".gemini/antigravity-cli/settings.json" = {
-      source = ../../../coding-agent/antigravity-cli/settings.json;
-      force = true; # 元を削除してまでして trustedWorkspaces を書き込んでくるので
-    };
+    ".gemini/antigravity-cli/settings.json".source = ../../../coding-agent/antigravity-cli/settings.json;
     ".gemini/GEMINI.md".source = ../../../coding-agent/AGENTS.md;
     ".gemini/antigravity-cli/skills".source = ../../../coding-agent/skills;
 
