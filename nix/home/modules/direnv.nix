@@ -47,7 +47,10 @@ in
     '';
 
     "direnv/bin/nix".source = writeShellScript "direnv-bin-nix" ''
-      if [ "$DIRENV_USE_NIX_WRAPPER" = "1" ]; then
+      human_is_watching() {
+        [ -t 2 ] && [ "$TERM" != 'dumb' ] && [ -z "$AI_AGENT" ]
+      }
+      if [ "$DIRENV_USE_NIX_WRAPPER" = "1" ] && human_is_watching; then
         for arg in "$@"; do
           if [ "$arg" = '--help' ]; then
             exec_var_or_fail 'DIRENV_ORIGINAL_NIX' "$@"
