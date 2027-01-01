@@ -81,7 +81,7 @@ jobs:
           private-key: ${{ secrets.RYOTA2357_PR_ACTION_APP_PRIVATE_KEY }}
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        uses: peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6 # v8.1.6
         with:
           title: "Automated updates"
           commit-message: "[bot] update"
